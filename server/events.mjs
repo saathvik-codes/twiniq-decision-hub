@@ -1,7 +1,8 @@
 const clients = new Set()
 
-export function addEventClient(response) {
+export function addEventClient(response, headers = {}) {
   response.writeHead(200, {
+    ...headers,
     'Content-Type': 'text/event-stream',
     'Cache-Control': 'no-store',
     Connection: 'keep-alive',

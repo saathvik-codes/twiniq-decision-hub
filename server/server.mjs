@@ -44,16 +44,53 @@ const mimeTypes = {
   '.png': 'image/png',
 }
 
-function sendJson(response, statusCode, payload) {
+function isAllowedOrigin(origin) {
+  if (!origin) {
+    return false
+  }
+  try {
+    const url = new URL(origin)
+    const configuredOrigins = (process.env.CORS_ORIGIN ?? '')
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean)
+    return (
+      configuredOrigins.includes(origin) ||
+      url.hostname === 'twiniq-decision-hub.vercel.app' ||
+      url.hostname.endsWith('.vercel.app') ||
+      url.hostname === 'localhost' ||
+      url.hostname === '127.0.0.1'
+    )
+  } catch {
+    return false
+  }
+}
+
+function getCorsHeaders(request) {
+  const origin = request.headers.origin
+  if (!isAllowedOrigin(origin)) {
+    return {}
+  }
+  return {
+    'Access-Control-Allow-Origin': origin,
+    Vary: 'Origin',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Access-Control-Max-Age': '86400',
+  }
+}
+
+function sendJson(request, response, statusCode, payload) {
   response.writeHead(statusCode, {
+    ...getCorsHeaders(request),
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
   })
   response.end(JSON.stringify(payload, null, 2))
 }
 
-function notFound(response) {
-  sendJson(response, 404, { error: 'Not found' })
+function notFound(request, response) {
+  sendJson(request, response, 404, { error: 'Not found' })
 }
 
 function getAuthUser(request) {
@@ -63,14 +100,14 @@ function getAuthUser(request) {
 
 function requireAdmin(request, response) {
   if (!isAuthConfigured()) {
-    sendJson(response, 503, {
+    sendJson(request, response, 503, {
       error: 'Admin authentication is not configured. Set ADMIN_USER, ADMIN_PASSWORD, and AUTH_SECRET.',
     })
     return undefined
   }
   const user = getAuthUser(request)
   if (!user) {
-    sendJson(response, 401, { error: 'Admin login required.' })
+    sendJson(request, response, 401, { error: 'Admin login required.' })
     return undefined
   }
   return user
@@ -104,8 +141,14 @@ async function readRequestJson(request) {
 }
 
 async function handleApi(request, response, pathname) {
+  if (request.method === 'OPTIONS') {
+    response.writeHead(204, getCorsHeaders(request))
+    response.end()
+    return
+  }
+
   if (request.method === 'GET' && pathname === '/api/health') {
-    sendJson(response, 200, {
+    sendJson(request, response, 200, {
       status: 'ok',
       service: 'TwinIQ analytics API',
       databaseConfigured: isDatabaseConfigured(),
@@ -119,29 +162,29 @@ async function handleApi(request, response, pathname) {
   }
 
   if (request.method === 'GET' && pathname === '/api/db/status') {
-    sendJson(response, 200, await checkDatabase())
+    sendJson(request, response, 200, await checkDatabase())
     return
   }
 
   if (request.method === 'GET' && pathname === '/api/events') {
-    addEventClient(response)
+    addEventClient(response, getCorsHeaders(request))
     return
   }
 
   if (request.method === 'POST' && pathname === '/api/auth/login') {
     if (!isAuthConfigured()) {
-      sendJson(response, 503, {
+      sendJson(request, response, 503, {
         error: 'Admin authentication is not configured. Set ADMIN_USER, ADMIN_PASSWORD, and AUTH_SECRET.',
       })
       return
     }
     const body = await readRequestJson(request)
     if (!verifyAdminCredentials(body.username, body.password)) {
-      sendJson(response, 401, { error: 'Invalid admin credentials.' })
+      sendJson(request, response, 401, { error: 'Invalid admin credentials.' })
       return
     }
     const token = createSessionToken(body.username)
-    sendJson(response, 200, {
+    sendJson(request, response, 200, {
       token,
       user: { username: body.username, role: 'admin' },
     })
@@ -150,7 +193,7 @@ async function handleApi(request, response, pathname) {
 
   if (request.method === 'GET' && pathname === '/api/auth/me') {
     const user = getAuthUser(request)
-    sendJson(response, user ? 200 : 401, {
+    sendJson(request, response, user ? 200 : 401, {
       authenticated: Boolean(user),
       user: user ? { username: user.sub, role: 'admin' } : undefined,
       authConfigured: isAuthConfigured(),
@@ -159,7 +202,7 @@ async function handleApi(request, response, pathname) {
   }
 
   if (request.method === 'GET' && pathname === '/api/datasets') {
-    sendJson(response, 200, { datasets: datasetCatalog })
+    sendJson(request, response, 200, { datasets: datasetCatalog })
     return
   }
 
@@ -167,7 +210,7 @@ async function handleApi(request, response, pathname) {
   if (request.method === 'GET' && datasetMatch) {
     const dataset = findDataset(datasetMatch[1])
     if (!dataset) {
-      notFound(response)
+      notFound(request, response)
       return
     }
     const rows = await loadDatasetRows(dataset)
@@ -180,7 +223,7 @@ async function handleApi(request, response, pathname) {
     if (savedRun) {
       broadcastEvent('analysis_saved', { datasetId: dataset.id, runId: savedRun.id })
     }
-    sendJson(response, 200, {
+    sendJson(request, response, 200, {
       dataset,
       analysis,
       savedRun,
@@ -191,7 +234,7 @@ async function handleApi(request, response, pathname) {
   if (request.method === 'POST' && pathname === '/api/analyze') {
     const body = await readRequestJson(request)
     if (typeof body.csv !== 'string') {
-      sendJson(response, 400, { error: 'Expected JSON body with a csv string.' })
+      sendJson(request, response, 400, { error: 'Expected JSON body with a csv string.' })
       return
     }
     const dataset = {
@@ -208,7 +251,7 @@ async function handleApi(request, response, pathname) {
     if (savedRun) {
       broadcastEvent('analysis_saved', { datasetId: dataset.id, runId: savedRun.id })
     }
-    sendJson(response, 200, { dataset, analysis, savedRun })
+    sendJson(request, response, 200, { dataset, analysis, savedRun })
     return
   }
 
@@ -236,7 +279,7 @@ async function handleApi(request, response, pathname) {
       runId: savedRun?.id,
       rows: analysis.rows,
     })
-    sendJson(response, 201, { upload: { ...upload, path: undefined }, savedUpload, savedRun, analysis })
+    sendJson(request, response, 201, { upload: { ...upload, path: undefined }, savedUpload, savedRun, analysis })
     return
   }
 
@@ -245,7 +288,7 @@ async function handleApi(request, response, pathname) {
       return
     }
     const url = new URL(request.url ?? '/', `http://${request.headers.host}`)
-    sendJson(response, 200, {
+    sendJson(request, response, 200, {
       databaseConfigured: isDatabaseConfigured(),
       uploads: await listUploadedDatasets(url.searchParams.get('limit') ?? 20),
     })
@@ -257,7 +300,7 @@ async function handleApi(request, response, pathname) {
       return
     }
     const url = new URL(request.url ?? '/', `http://${request.headers.host}`)
-    sendJson(response, 200, {
+    sendJson(request, response, 200, {
       databaseConfigured: isDatabaseConfigured(),
       runs: await listAnalysisRuns(url.searchParams.get('limit') ?? 20),
     })
@@ -271,10 +314,10 @@ async function handleApi(request, response, pathname) {
     }
     const run = await getAnalysisRun(runMatch[1])
     if (!run) {
-      notFound(response)
+      notFound(request, response)
       return
     }
-    sendJson(response, 200, { run })
+    sendJson(request, response, 200, { run })
     return
   }
 
@@ -285,13 +328,13 @@ async function handleApi(request, response, pathname) {
     if (body.datasetId) {
       dataset = findDataset(body.datasetId)
       if (!dataset) {
-        notFound(response)
+        notFound(request, response)
         return
       }
       analysis = analyzeRows(await loadDatasetRows(dataset))
     }
     if (!dataset || !analysis) {
-      sendJson(response, 400, {
+      sendJson(request, response, 400, {
         error: 'Provide dataset and analysis, or provide datasetId.',
       })
       return
@@ -301,11 +344,11 @@ async function handleApi(request, response, pathname) {
       analysis,
       question: body.question,
     })
-    sendJson(response, 200, advisor)
+    sendJson(request, response, 200, advisor)
     return
   }
 
-  notFound(response)
+  notFound(request, response)
 }
 
 function serveStatic(request, response, pathname) {
@@ -313,7 +356,7 @@ function serveStatic(request, response, pathname) {
   const safePath = normalize(pathname === '/' ? '/index.html' : pathname)
   const filePath = resolve(join(staticRoot, safePath))
   if (!filePath.startsWith(staticRoot)) {
-    notFound(response)
+    notFound(request, response)
     return
   }
 
@@ -359,7 +402,7 @@ const server = createServer(async (request, response) => {
       method: request.method,
       url: request.url,
     })
-    sendJson(response, 500, {
+    sendJson(request, response, 500, {
       error: error instanceof Error ? error.message : 'Unknown server error',
     })
   }
