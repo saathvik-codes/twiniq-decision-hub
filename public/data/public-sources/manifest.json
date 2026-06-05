@@ -1,0 +1,115 @@
+{
+  "generatedAt": "2026-06-05T14:50:47.043Z",
+  "sources": [
+    {
+      "id": "superstore-sales",
+      "name": "Superstore Sales",
+      "kind": "transaction",
+      "url": "https://raw.githubusercontent.com/curran/data/gh-pages/superstoreSales/superstoreSales.csv",
+      "file": "superstore-sales.csv",
+      "provider": "Curran / GitHub data mirror",
+      "localPath": "/data/public-sources/superstore-sales.csv",
+      "rows": 8399
+    },
+    {
+      "id": "supermarket-sales",
+      "name": "Supermarket Sales",
+      "kind": "transaction",
+      "url": "https://raw.githubusercontent.com/plotly/datasets/master/supermarket_Sales.csv",
+      "file": "supermarket-sales.csv",
+      "provider": "Plotly datasets",
+      "localPath": "/data/public-sources/supermarket-sales.csv",
+      "rows": 1000
+    },
+    {
+      "id": "fred-rsafs",
+      "name": "Advance Retail Sales",
+      "kind": "economic",
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=RSAFS",
+      "file": "fred-rsafs.csv",
+      "provider": "FRED",
+      "localPath": "/data/public-sources/fred-rsafs.csv",
+      "rows": 412
+    },
+    {
+      "id": "fred-cpi",
+      "name": "Consumer Price Index",
+      "kind": "economic",
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL",
+      "file": "fred-cpi.csv",
+      "provider": "FRED",
+      "localPath": "/data/public-sources/fred-cpi.csv",
+      "rows": 952
+    },
+    {
+      "id": "fred-unrate",
+      "name": "Unemployment Rate",
+      "kind": "economic",
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=UNRATE",
+      "file": "fred-unrate.csv",
+      "provider": "FRED",
+      "localPath": "/data/public-sources/fred-unrate.csv",
+      "rows": 941
+    },
+    {
+      "id": "fred-pce",
+      "name": "Personal Consumption Expenditures",
+      "kind": "economic",
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCE",
+      "file": "fred-pce.csv",
+      "provider": "FRED",
+      "localPath": "/data/public-sources/fred-pce.csv",
+      "rows": 808
+    },
+    {
+      "id": "fred-income",
+      "name": "Real Disposable Income",
+      "kind": "economic",
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DSPIC96",
+      "file": "fred-income.csv",
+      "provider": "FRED",
+      "localPath": "/data/public-sources/fred-income.csv",
+      "rows": 808
+    },
+    {
+      "id": "fred-sentiment",
+      "name": "Consumer Sentiment",
+      "kind": "economic",
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=UMCSENT",
+      "file": "fred-sentiment.csv",
+      "provider": "FRED",
+      "localPath": "/data/public-sources/fred-sentiment.csv",
+      "rows": 882
+    },
+    {
+      "id": "fred-gas",
+      "name": "Federal Funds Rate",
+      "kind": "economic",
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=FEDFUNDS",
+      "file": "fred-fedfunds.csv",
+      "provider": "FRED",
+      "localPath": "/data/public-sources/fred-fedfunds.csv",
+      "rows": 863
+    }
+  ],
+  "failures": [
+    {
+      "id": "fred-treasury10y",
+      "name": "10-Year Treasury Rate",
+      "kind": "economic",
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10",
+      "file": "fred-treasury10y.csv",
+      "provider": "FRED",
+      "error": "HTTP 504"
+    },
+    {
+      "id": "fred-oil",
+      "name": "WTI Crude Oil Price",
+      "kind": "economic",
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILWTICO",
+      "file": "fred-oil.csv",
+      "provider": "FRED",
+      "error": "HTTP 504"
+    }
+  ]
+}

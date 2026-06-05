@@ -1,0 +1,19 @@
+{
+  "generatedAt": "2026-06-05T14:11:05.933Z",
+  "sources": [
+    {
+      "id": "uci-online-retail",
+      "name": "Online Retail",
+      "provider": "UCI Machine Learning Repository",
+      "sourceUrl": "https://archive.ics.uci.edu/dataset/352/online+retail",
+      "downloadUrl": "https://archive.ics.uci.edu/static/public/352/online+retail.zip",
+      "doi": "10.24432/C5BW33",
+      "license": "Creative Commons Attribution 4.0 International",
+      "rawFile": "public/data/online-retail-uci/Online Retail.xlsx",
+      "extractFile": "public/data/online-retail-extract.csv",
+      "rawRows": 541909,
+      "extractRows": 7500,
+      "notes": "Rows are a spread-out cleaned extract from the UCI workbook to preserve time-series coverage. Cost is unavailable in the source and remains blank."
+    }
+  ]
+}

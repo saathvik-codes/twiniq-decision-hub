@@ -1,0 +1,42 @@
+{
+  "name": "twiniq-decision-hub",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "data:build": "node scripts/build-retail-extract.mjs",
+    "data:holiday": "node scripts/build-retail-holiday-extract.mjs",
+    "data:fetch": "node scripts/fetch-public-datasets.mjs",
+    "data:complete": "node scripts/generate-complete-datasets.mjs",
+    "db:init": "node server/init-db.mjs",
+    "dev": "vite",
+    "dev:api": "node server/server.mjs",
+    "build": "tsc -b && vite build",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "start": "node server/server.mjs",
+    "test": "vitest run && node --test server/backend.node-test.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^1.17.0",
+    "pg": "^8.21.0",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.12.3",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
+    "eslint": "^10.3.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.6.0",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.59.2",
+    "vite": "^8.0.12",
+    "vitest": "^4.1.8",
+    "xlsx": "^0.18.5"
+  }
+}
